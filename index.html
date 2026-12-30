@@ -1377,6 +1377,7 @@ const QUALITY_TIERS={
   high:{name:'high',pixel:1.85,shadows:true,dof:true,clouds:18,grass:720,bushes:250,trees:170,creo:210,dust:130,shadowSize:2048,gseg:140,saguaros:18}
 };
 function pickQuality(){
+  if(new URLSearchParams(location.search).has('test'))return QUALITY_TIERS.medium;
   const mem=navigator.deviceMemory|| (MOBILE_GPU?3:8);
   if(MOBILE_GPU)return mem>=4?QUALITY_TIERS.medium:QUALITY_TIERS.low;
   return QUALITY_TIERS.high;

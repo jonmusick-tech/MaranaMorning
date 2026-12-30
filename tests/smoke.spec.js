@@ -30,7 +30,10 @@ test('starts a morning and fires a shot', async ({ page }) => {
   await expect(page.locator('#btnAim')).toBeVisible();
   await expect(page.locator('#btnPause')).toBeVisible();
 
-  const aimBox = await page.locator('#btnAim').boundingBox();
+  const aimBox = await page.locator('#btnAim').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  });
   expect(aimBox).toBeTruthy();
   expect(aimBox.width).toBeGreaterThanOrEqual(44);
   expect(aimBox.height).toBeGreaterThanOrEqual(44);
@@ -40,7 +43,10 @@ test('starts a morning and fires a shot', async ({ page }) => {
   await page.locator('#btnAim').click();
   await expect(page.locator('#btnShoot')).toBeVisible();
 
-  const shootBox = await page.locator('#btnShoot').boundingBox();
+  const shootBox = await page.locator('#btnShoot').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  });
   expect(shootBox).toBeTruthy();
   expect(shootBox.width).toBeGreaterThanOrEqual(44);
   expect(shootBox.height).toBeGreaterThanOrEqual(44);

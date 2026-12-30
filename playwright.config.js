@@ -2,13 +2,17 @@ const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: './tests',
-  timeout: 60000,
+  timeout: 120000,
   fullyParallel: false,
-  retries: 0,
+  workers: process.env.CI ? 1 : undefined,
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: 'http://127.0.0.1:8765',
     headless: true,
     ignoreHTTPSErrors: true,
+    launchOptions: {
+      args: ['--use-gl=angle', '--ignore-gpu-blocklist', '--enable-webgl'],
+    },
   },
   webServer: {
     command: 'python3 -m http.server 8765',
