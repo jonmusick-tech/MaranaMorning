@@ -855,6 +855,34 @@ function makeSunSprite(){
   g.fillStyle=grd;g.fillRect(0,0,256,256);
   return ctex(c);
 }
+function makeRearviewTexture(){
+  const c=cnv(256,96),g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,96);
+  sky.addColorStop(0,'#8ebce0');sky.addColorStop(.42,'#f6d7a0');sky.addColorStop(.5,'#d4b078');sky.addColorStop(1,'#b08958');
+  g.fillStyle=sky;g.fillRect(0,0,256,96);
+  g.fillStyle='#c4a066';
+  g.beginPath();g.moveTo(112,46);g.lineTo(144,46);g.lineTo(198,96);g.lineTo(58,96);g.closePath();g.fill();
+  g.fillStyle='#8a3a42';g.fillRect(86,58,84,20);
+  g.fillStyle='#e0c48a';g.fillRect(92,62,72,6);
+  g.fillStyle='rgba(70,110,140,0.18)';g.fillRect(0,0,256,96);
+  g.fillStyle='rgba(255,246,220,0.22)';g.fillRect(0,0,256,16);
+  return ctex(c);
+}
+function makeDashTexture(){
+  const c=cnv(512,256),g=c.getContext('2d');
+  const grd=g.createLinearGradient(0,0,0,256);
+  grd.addColorStop(0,'#4a4036');grd.addColorStop(.28,'#3a322b');grd.addColorStop(1,'#2a241f');
+  g.fillStyle=grd;g.fillRect(0,0,512,256);
+  for(let i=0;i<900;i++){
+    g.fillStyle=`rgba(${irand(70,110)},${irand(58,88)},${irand(42,64)},${rand(.04,.12)})`;
+    g.fillRect(Math.random()*512,Math.random()*256,rand(1,3),rand(1,2));
+  }
+  g.fillStyle='#1c1814';
+  for(const x of [46,430]){rrect(g,x,78,36,70,6);g.fill();}
+  g.strokeStyle='#6a5a48';g.lineWidth=3;g.beginPath();g.moveTo(0,54);g.lineTo(512,54);g.stroke();
+  g.fillStyle='#c4a46a';g.font='800 18px Trebuchet MS';g.fillText('F-150',236,40);
+  return ctex(c);
+}
 function makeCloudSprite(){
   const c=cnv(256,128),g=c.getContext('2d');
   for(let i=0;i<9;i++){
@@ -1759,8 +1787,9 @@ lisaCab.scale.setScalar(.43);lisaCab.position.set(-.43,.69,.55);truckG.add(lisaC
 const jonCab=buildJon3D(true);
 jonCab.scale.setScalar(.43);jonCab.position.set(.43,.69,.58);truckG.add(jonCab);
 // Jon's steering wheel, visible through the softened windshield.
-const steeringWheel=meshPart(truckG,new THREE.TorusGeometry(.22,.025,8,28),blackMat,.43,1.30,1.10,-.35,0,0);
-meshPart(truckG,new THREE.CylinderGeometry(.018,.018,.2,8),blackMat,.43,1.26,1.02,Math.PI/2);
+const wheelLeather=new THREE.MeshStandardMaterial({color:0x6a4a34,roughness:.5,metalness:.08});
+const steeringWheel=meshPart(truckG,new THREE.TorusGeometry(.22,.028,10,28),wheelLeather,.43,1.30,1.10,-.35,0,0);
+meshPart(truckG,new THREE.CylinderGeometry(.02,.02,.2,8),new THREE.MeshStandardMaterial({color:0x6a6258,roughness:.35,metalness:.4}),.43,1.26,1.02,Math.PI/2);
 
 /* buddy racer + parked trucks + warden truck */
 const buddyTruck=buildF150({top:'#3f5a3a',bottom:'#8a8f96',meyers:false});
@@ -3286,9 +3315,22 @@ scene.add(camera);
 /* First-person cabin furniture. Portraits are tiny dashboard decorations only. */
 const cabinRig=new THREE.Group();camera.add(cabinRig);
 {
-  const dashMat=new THREE.MeshStandardMaterial({color:0x25282a,roughness:.78});
+  const dashMat=new THREE.MeshStandardMaterial({map:makeDashTexture(),color:0xffffff,roughness:.72,metalness:.06});
+  const dashLip=new THREE.MeshStandardMaterial({color:0x5a4c3e,roughness:.58,metalness:.08});
+  const dashLow=new THREE.MeshStandardMaterial({color:0x2c2621,roughness:.8});
   meshPart(cabinRig,new THREE.BoxGeometry(2.35,.38,.72),dashMat,0,-.67,-1.12,-.08);
-  meshPart(cabinRig,new THREE.BoxGeometry(.54,.18,.12),blackMat,0,.56,-1.2); // mirror
+  meshPart(cabinRig,new THREE.BoxGeometry(2.28,.045,.18),dashLip,0,-.48,-.86,-.18);
+  meshPart(cabinRig,new THREE.BoxGeometry(2.2,.16,.22),dashLow,0,-.86,-1.02,-.04);
+  const gaugeMat=new THREE.MeshStandardMaterial({color:0x1a1612,roughness:.45,metalness:.2});
+  const gaugeFace=new THREE.MeshStandardMaterial({color:0xd8c49a,emissive:0x3a2a12,roughness:.35});
+  meshPart(cabinRig,new THREE.BoxGeometry(.42,.16,.04),gaugeMat,.43,-.50,-.90,-.22);
+  meshPart(cabinRig,new THREE.CircleGeometry(.055,16),gaugeFace,.36,-.495,-.875,-.22);
+  meshPart(cabinRig,new THREE.CircleGeometry(.055,16),gaugeFace,.50,-.495,-.875,-.22);
+  const frameMat=new THREE.MeshStandardMaterial({color:0x3a322c,roughness:.38,metalness:.32});
+  const glassMat=new THREE.MeshBasicMaterial({map:makeRearviewTexture()});
+  meshPart(cabinRig,new THREE.BoxGeometry(.014,.07,.014),frameMat,0,.492,-1.165);
+  meshPart(cabinRig,new THREE.BoxGeometry(.26,.088,.022),frameMat,0,.448,-1.18);
+  meshPart(cabinRig,new THREE.PlaneGeometry(.232,.064),glassMat,0,.448,-1.167);
   const couplePhoto=()=>{
     const lisa=cnv(512,512),jon=cnv(512,512),c=cnv(768,420),g=c.getContext('2d');
     drawLisaPortrait(lisa.getContext('2d'));drawJonPortrait(jon.getContext('2d'));
@@ -3303,17 +3345,31 @@ const cabinRig=new THREE.Group();camera.add(cabinRig);
   };
   meshPart(cabinRig,new THREE.BoxGeometry(.23,.135,.025),new THREE.MeshStandardMaterial({color:0x72563f,roughness:.7}),-.2,-.17,-.92,-.16);
   meshPart(cabinRig,new THREE.PlaneGeometry(.205,.102),new THREE.MeshBasicMaterial({map:couplePhoto()}),-.2,-.165,-.90,-.16);
-  meshPart(cabinRig,new THREE.TorusGeometry(.2,.026,8,30),blackMat,.43,-.47,-1.12,-.25);
+  const leather=new THREE.MeshStandardMaterial({color:0x6a4a34,roughness:.46,metalness:.06});
+  const hubMat=new THREE.MeshStandardMaterial({color:0x3a3028,roughness:.38,metalness:.24});
+  const spokeMat=new THREE.MeshStandardMaterial({color:0xb7aa98,roughness:.3,metalness:.48});
+  const wheel=new THREE.Group();wheel.position.set(.43,-.47,-1.12);wheel.rotation.x=-.25;cabinRig.add(wheel);
+  meshPart(wheel,new THREE.TorusGeometry(.2,.028,10,32),leather,0,0,0);
+  meshPart(wheel,new THREE.CylinderGeometry(.05,.05,.032,16),hubMat,0,0,0,Math.PI/2);
+  for(const a of [-1.15,1.15,Math.PI]){
+    const spoke=meshPart(wheel,new THREE.BoxGeometry(.02,.13,.016),spokeMat,Math.sin(a)*.07,Math.cos(a)*.07,0);
+    spoke.rotation.z=-a;
+  }
+  meshPart(wheel,new THREE.TorusGeometry(.2,.008,8,32),spokeMat,0,0,.012);
 }
 const lawCabinRig=new THREE.Group();camera.add(lawCabinRig);
 {
-  const dash=new THREE.MeshStandardMaterial({color:0x18242c,roughness:.72});
+  const dash=new THREE.MeshStandardMaterial({color:0x243038,roughness:.62,metalness:.08});
+  const dashLip=new THREE.MeshStandardMaterial({color:0x3a4a52,roughness:.5,metalness:.12});
   meshPart(lawCabinRig,new THREE.BoxGeometry(2.35,.4,.74),dash,0,-.67,-1.12,-.08);
-  meshPart(lawCabinRig,new THREE.BoxGeometry(.5,.34,.22),blackMat,-.22,-.36,-.86,-.12);
+  meshPart(lawCabinRig,new THREE.BoxGeometry(2.28,.045,.18),dashLip,0,-.48,-.86,-.18);
+  meshPart(lawCabinRig,new THREE.BoxGeometry(.5,.34,.22),new THREE.MeshStandardMaterial({color:0x1c2428,roughness:.55,metalness:.1}),-.22,-.36,-.86,-.12);
   meshPart(lawCabinRig,new THREE.PlaneGeometry(.36,.1),textPatch('AZGFD UNIT 12','#163a55','#8fe3ff'),-.22,-.31,-.73,-.12);
   const mic=meshPart(lawCabinRig,new THREE.BoxGeometry(.13,.25,.08),new THREE.MeshStandardMaterial({color:0x30363a,roughness:.8}),.16,-.33,-.79,-.18);
   meshPart(mic,new THREE.CylinderGeometry(.018,.018,.42,7),blackMat,.05,.26,0,0,0,-.25);
-  meshPart(lawCabinRig,new THREE.TorusGeometry(.2,.026,8,30),blackMat,.43,-.47,-1.12,-.25);
+  const lawLeather=new THREE.MeshStandardMaterial({color:0x2c2824,roughness:.5,metalness:.1});
+  meshPart(lawCabinRig,new THREE.TorusGeometry(.2,.028,10,32),lawLeather,.43,-.47,-1.12,-.25);
+  meshPart(lawCabinRig,new THREE.CylinderGeometry(.048,.048,.03,16),new THREE.MeshStandardMaterial({color:0x3a4044,roughness:.38,metalness:.28}),.43,-.47,-1.12,Math.PI/2-.25);
 }
 lawCabinRig.visible=false;
 
